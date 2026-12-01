@@ -60,6 +60,7 @@ class Viagem(models.Model):
     motorista = models.ForeignKey(Motorista, null=True, blank=True, on_delete=models.SET_NULL)
     solicitante = models.CharField(null=False, blank=False, max_length=30)
     motivo = models.TextField(verbose_name='Motivo da viagem', default='', blank=False)
+    excepcional = models.BooleanField(default=False, verbose_name="Viagem excepcional")
     processo = models.CharField(blank=True, null=True, max_length=23)
     
     STATUS_CHOICES = [

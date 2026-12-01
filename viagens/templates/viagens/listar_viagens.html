@@ -171,9 +171,12 @@
 
         <section class="travel-list">
             {% for viagem in page_obj %}
-                <article class="travel-card" data-viagem-card="{{ viagem.id }}">
+                <article class="travel-card {% if viagem.excepcional %}travel-card--exceptional{% endif %}">
 
                     <header class="travel-card-header">
+                        {% if viagem.excepcional %}
+                            <span class="travel-exceptional-badge">Excepcional</span>
+                        {% endif %}
                         <div class="d-flex align-items-start gap-3">
                             <div class="form-check pt-1">
                                 <input

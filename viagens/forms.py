@@ -32,7 +32,7 @@ class ViagemForm(forms.ModelForm):
     )
 
     def __init__(self, *args, **kwargs):
-        self.user = kwargs.pop('user', None)
+        kwargs.pop('user', None)  # Mantido opcional caso alguma view ainda passe user=request.user
         super().__init__(*args, **kwargs)
         self.fields['data_ida'].required = True
         self.fields['data_volta'].required = True
@@ -40,7 +40,7 @@ class ViagemForm(forms.ModelForm):
     class Meta:
         model = Viagem
         fields = [
-            'destino', 'motivo', 'veiculo', 'data_ida', 'local_partida',
+            'destino', 'excepcional', 'motivo', 'veiculo', 'data_ida', 'local_partida',
             'horario_ida', 'data_volta', 'horario_volta', 'servidores',
             'setor', 'solicitante', 'processo'
         ]
@@ -49,6 +49,9 @@ class ViagemForm(forms.ModelForm):
                 'placeholder': 'Digite para onde será a viagem',
                 'type': 'text',
                 'class': 'form-control'
+            }),
+            'excepcional': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
             }),
             'motivo': forms.Textarea(attrs={
                 'placeholder': 'Descreva detalhadamente a justificativa e o motivo da viagem',
@@ -92,8 +95,8 @@ class ViagemForm(forms.ModelForm):
         horario_ida = cleaned_data.get('horario_ida')
         data_volta = cleaned_data.get('data_volta')
         horario_volta = cleaned_data.get('horario_volta')
+        excepcional = cleaned_data.get('excepcional', False)
 
-        is_superuser = bool(self.user and self.user.is_authenticated and self.user.is_superuser)
         agora = timezone.localtime(timezone.now())
         tz = timezone.get_current_timezone()
 
@@ -104,9 +107,8 @@ class ViagemForm(forms.ModelForm):
                 tz,
             )
 
-            if is_superuser:
-                # Superusuário não precisa das 48h, mas não pode agendar no passado
-                # (se não informou horário, permite qualquer horário dentro do dia de hoje)
+            if excepcional:
+                # Viagem excepcional libera o prazo de 48h, mas não permite agendar no passado
                 if horario_ida and dt_saida < agora:
                     self.add_error(
                         'horario_ida',
@@ -124,7 +126,7 @@ class ViagemForm(forms.ModelForm):
                     self.add_error(
                         'data_ida',
                         f'A solicitação deve ser feita com pelo menos 48 horas de antecedência '
-                        f'(a partir de {data_sugerida}).'
+                        f'(a partir de {data_sugerida}). Caso seja urgente, marque a opção "Viagem excepcional".'
                     )
 
         if data_ida and data_volta:
