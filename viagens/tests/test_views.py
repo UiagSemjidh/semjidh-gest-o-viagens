@@ -91,6 +91,8 @@ class ViagensViewsTest(TestCase):
         hoje = timezone.localdate()
         form_data = {
             'destino': 'Currais Novos',
+            'excepcional': True,
+            'motivo': 'Atendimento emergencial',
             'motivo': 'Ação comunitária de juventude',
             'veiculo': 'Carro (4 lugares)',
             'data_ida': (hoje + timedelta(days=7)).strftime('%d/%m/%Y'),
@@ -110,26 +112,33 @@ class ViagensViewsTest(TestCase):
         )
 
     def test_solicitar_viagem_emergencial_superusuario(self):
-        self.client.login(username="adminuser", password="password123")
-        url = reverse('solicitar_viagem')
+        self.client.force_login(self.superuser)
         agora = timezone.localtime(timezone.now())
-        saida = agora + timedelta(hours=3)
+        saida = agora + timedelta(hours=2)
+        volta = agora + timedelta(hours=5)
 
         form_data = {
             'destino': 'Macaíba',
-            'motivo': 'Atendimento emergencial',
+            'excepcional': True,
+            'motivo': 'Atendimento emergencial institucional',
             'veiculo': 'Carro (4 lugares)',
             'data_ida': saida.strftime('%Y-%m-%d'),
-            'horario_ida': saida.strftime('%H:%M'),
             'local_partida': 'SEMJIDH',
-            'data_volta': (saida + timedelta(hours=3)).strftime('%Y-%m-%d'),
-            'servidores': 'Equipe Plantão',
+            'horario_ida': saida.strftime('%H:%M'),
+            'data_volta': volta.strftime('%Y-%m-%d'),
+            'horario_volta': volta.strftime('%H:%M'),
+            'servidores': 'Servidor Teste',
             'setor': 'Gabinete',
-            'solicitante': 'Secretária',
+            'solicitante': 'Diretor Teste',
+            'processo': '',
         }
-        resp = self.client.post(url, form_data)
-        self.assertEqual(resp.status_code, 200)
-        self.assertTrue(Viagem.objects.filter(destino='Macaíba').exists())
+
+        response = self.client.post(reverse('solicitar_viagem'), data=form_data)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            Viagem.objects.filter(destino='Macaíba', excepcional=True).exists(),
+            response.context['form'].errors if response.context and 'form' in response.context else ''
+        )
 
     def test_acao_em_massa_alterar_status(self):
         url = reverse('listar_viagens')
