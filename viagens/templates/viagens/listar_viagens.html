@@ -1,5 +1,7 @@
 {% extends "viagens/base_generic.html" %}
 
+{% load static %}
+
 {% block title %}Viagens cadastradas | SEMJIDH{% endblock %}
 
 {% block content %}
@@ -193,6 +195,8 @@
 
                                 <p class="travel-card-subtitle">
                                     Saída em {{ viagem.data_ida|date:"d/m/Y" }}
+                                    <span aria-hidden="true">•</span> 
+                                    {{ viagem.horario_ida|default:"Não definido" }}
                                     <span aria-hidden="true">•</span>
                                     {{ viagem.setor }}
                                     <span aria-hidden="true">•</span>
@@ -235,6 +239,22 @@
                             {% endif %}
 
                             <div class="travel-details-grid travel-details-grid--aligned">
+
+                                <div class="travel-detail">
+                                    <span class="travel-detail-label">Data de ida</span>
+                                    <span class="travel-detail-value">
+                                        {{ viagem.data_ida|date:"d/m/Y" }} - {{ viagem.horario_ida|default:"Não definido" }}
+                                    </span>
+                                </div>
+
+                                <div class="travel-detail">
+                                    <span class="travel-detail-label">Data de retorno</span>
+                                    <span class="travel-detail-value">
+                                        {{ viagem.data_volta|date:"d/m/Y" }} - {{ viagem.horario_volta|default:"Não definido" }}
+                                    </span>
+                                </div>
+
+
                                 <div class="travel-detail">
                                     <span class="travel-detail-label">Servidores participantes</span>
                                     <ul class="travel-server-list">
@@ -247,9 +267,9 @@
                                 </div>
                     
                                 <div class="travel-detail">
-                                    <span class="travel-detail-label">Processo</span>
+                                    <span class="travel-detail-label">Local de saída</span>
                                     <span class="travel-detail-value">
-                                        {{ viagem.processo|default:"Não informado" }}
+                                        {{ viagem.local_partida|default:"SEMJIDH" }}
                                     </span>
                                 </div>
                     
@@ -282,33 +302,27 @@
                                 <div class="travel-detail">
                                     <span class="travel-detail-label">Solicitada por</span>
                                     <span class="travel-detail-value">
-                                        {{ viagem.solicitante|default:"Não informado" }}
+                                        {{ viagem.solicitante|default:"Não informado" }} - {{ viagem.setor }}
                                     </span>
                                     <span class="travel-detail-label" style="margin-top: 4px;">
                                         Em {{ viagem.criada_em|date:"d/m/Y H:i" }}
                                     </span>
                                 </div>
-                    
-                                <div class="travel-detail">
-                                    <span class="travel-detail-label">Data de retorno</span>
-                                    <span class="travel-detail-value">
-                                        {{ viagem.data_volta|date:"d/m/Y" }}
-                                    </span>
-                                </div>
-                    
-                                <div class="travel-detail">
-                                    <span class="travel-detail-label">Local de saída</span>
-                                    <span class="travel-detail-value">
-                                        {{ viagem.local_partida|default:"SEMJIDH" }}
-                                    </span>
-                                </div>
-                    
+                                
                                 <div class="travel-detail">
                                     <span class="travel-detail-label">Destino</span>
                                     <span class="travel-detail-value">
                                         {{ viagem.destino|default:"Não informado" }}
                                     </span>
                                 </div>
+
+                                <div class="travel-detail">
+                                    <span class="travel-detail-label">Processo</span>
+                                    <span class="travel-detail-value">
+                                        {{ viagem.processo|default:"Não informado" }}
+                                    </span>
+                                </div>
+
                             </div>
                         </section>
 
@@ -316,13 +330,13 @@
                             <h3>Planejamento e designação</h3>
 
                             <div class="travel-time-row">
-                                <span>Horário de ida</span>
-                                <strong>{{ viagem.horario_ida|default:"Não definido" }}</strong>
+                                <span>Data e Horário de ida</span>
+                                <strong>{{ viagem.data_ida|date:"d/m/Y" }} - {{ viagem.horario_ida|default:"Não definido" }}</strong>
                             </div>
 
                             <div class="travel-time-row">
                                 <span>Previsão de retorno</span>
-                                <strong>{{ viagem.horario_volta|default:"Não definido" }}</strong>
+                                <strong>{{ viagem.data_volta|date:"d/m/Y" }} - {{ viagem.horario_volta|default:"Não definido" }}</strong>
                             </div>
 
                             <div class="travel-time-row">
@@ -438,7 +452,7 @@
                         >
                             {% csrf_token %}
                             <button type="submit" class="btn btn-outline-danger btn-sm">
-                                Apagar viagem
+                                <img src="{% static 'images/excluir.png' %}" alt="EXCLUIR" style="width: clamp(16px, 4vw, 22px); height: auto; object-fit: contain;">
                             </button>
                         </form>
                     </footer>
