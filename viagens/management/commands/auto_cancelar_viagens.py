@@ -4,43 +4,82 @@ from django.utils import timezone
 from viagens.models import Viagem
 
 
-def cancelar_viagens_expiradas():
+def atualizar_status_automaticos_viagens():
     """
-    Cancela viagens com status 'Pendente' que já passaram de 30 minutos
-    após a data e horário de partida.
+    1. Cancela viagens 'Pendente' após 30 min do horário de partida (ou 2h se for excepcional).
+    2. Conclui viagens 'Atribuída' após o horário de retorno (real ou previsto).
     """
     agora = timezone.localtime(timezone.now())
-    limite = agora - timedelta(minutes=30)
+    tz = timezone.get_current_timezone()
 
+    # --- 1. CANCELAMENTO AUTOMÁTICO (Pendente) ---
+    limite_cancelamento = agora - timedelta(minutes=30)
     pendentes = Viagem.objects.filter(
         status="Pendente",
-        data_ida__lte=limite.date(),
+        data_ida__lte=agora.date(),
     )
 
-    ids_para_cancelar = []
+    ids_cancelar = []
     for viagem in pendentes:
-        hora_partida = viagem.horario_ida or time.min
+        hora_partida = viagem.horario_ida or time(23, 59)
         dt_partida = timezone.make_aware(
             datetime.combine(viagem.data_ida, hora_partida),
-            timezone.get_current_timezone(),
+            tz,
         )
-        if dt_partida <= limite:
-            ids_para_cancelar.append(viagem.id)
 
-    if ids_para_cancelar:
-        return Viagem.objects.filter(id__in=ids_para_cancelar).update(status="Cancelada")
-    return 0
+        if viagem.excepcional:
+            # Viagem excepcional tem tolerância de 2h após a partida para ser atribuída
+            if agora >= dt_partida + timedelta(hours=2):
+                ids_cancelar.append(viagem.id)
+        else:
+            if dt_partida <= limite_cancelamento:
+                ids_cancelar.append(viagem.id)
+
+    canceladas_count = 0
+    if ids_cancelar:
+        canceladas_count = Viagem.objects.filter(id__in=ids_cancelar).update(status="Cancelada")
+
+    # --- 2. CONCLUSÃO AUTOMÁTICA (Atribuída) ---
+    atribuidas = Viagem.objects.filter(
+        status="Atribuída",
+        data_volta__lte=agora.date(),
+    )
+
+    concluidas_count = 0
+    for viagem in atribuidas:
+        hora_retorno = viagem.horario_volta_real or viagem.horario_volta or time(23, 59)
+        dt_retorno = timezone.make_aware(
+            datetime.combine(viagem.data_volta, hora_retorno),
+            tz,
+        )
+
+        if agora >= dt_retorno:
+            viagem.status = "Concluída"
+            if not viagem.horario_volta_real and viagem.horario_volta:
+                viagem.horario_volta_real = viagem.horario_volta
+                viagem.save(update_fields=["status", "horario_volta_real"])
+            else:
+                viagem.save(update_fields=["status"])
+            concluidas_count += 1
+
+    return canceladas_count, concluidas_count
+
+
+def cancelar_viagens_expiradas():
+    """Mantido para compatibilidade com chamadas ou testes legados."""
+    canceladas, _ = atualizar_status_automaticos_viagens()
+    return canceladas
 
 
 class Command(BaseCommand):
-    help = "Cancela automaticamente viagens pendentes 30 minutos após o horário de partida."
+    help = "Atualiza automaticamente os status das viagens (cancela pendentes expiradas e conclui atribuídas)."
 
     def handle(self, *args, **options):
-        count = cancelar_viagens_expiradas()
+        canceladas, concluidas = atualizar_status_automaticos_viagens()
 
         if options.get("verbosity", 1) >= 1:
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"{count} viagem(ns) cancelada(s) automaticamente."
+                    f"{canceladas} viagem(ns) cancelada(s) e {concluidas} concluída(s) automaticamente."
                 )
             )

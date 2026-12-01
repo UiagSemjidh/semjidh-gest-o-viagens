@@ -1,7 +1,8 @@
 from django.test import TestCase
 from django.core.exceptions import ValidationError
-from datetime import date
+from datetime import date, time
 from viagens.models import Viagem, Motorista, Carro
+
 
 class ViagemModelTest(TestCase):
     def setUp(self):
@@ -22,7 +23,9 @@ class ViagemModelTest(TestCase):
             destino="Mossoró",
             motivo="Audiência pública sobre direitos humanos",
             data_ida=date(2026, 12, 1),
+            horario_ida=time(8, 0),
             data_volta=date(2026, 12, 3),
+            horario_volta=time(17, 0),
             servidores="Maria, João",
             solicitante="Diretoria",
             veiculo="Carro (4 lugares)"
@@ -38,7 +41,9 @@ class ViagemModelTest(TestCase):
             destino="Caicó",
             motivo="Capacitação regional",
             data_ida=date(2026, 12, 5),
+            horario_ida=time(7, 30),
             data_volta=date(2026, 12, 6),
+            horario_volta=time(18, 0),
             servidores="Ana",
             solicitante="Coordenadoria",
             veiculo="Carro (4 lugares)"

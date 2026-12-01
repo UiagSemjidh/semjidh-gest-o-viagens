@@ -53,9 +53,9 @@ class Viagem(models.Model):
     data_ida = models.DateField()
     
     local_partida = models.TextField(default='SEMJIDH')
-    horario_ida = models.TimeField(null=True, blank=True, verbose_name='Horário de ida')
+    horario_ida = models.TimeField(verbose_name='Horário de ida')
     data_volta = models.DateField()
-    horario_volta = models.TimeField(null=True, blank=True, verbose_name='Previsão de retorno')
+    horario_volta = models.TimeField(verbose_name='Previsão de retorno')
     servidores = models.TextField()
     motorista = models.ForeignKey(Motorista, null=True, blank=True, on_delete=models.SET_NULL)
     solicitante = models.CharField(null=False, blank=False, max_length=30)

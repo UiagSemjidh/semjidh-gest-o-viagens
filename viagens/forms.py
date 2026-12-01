@@ -5,6 +5,24 @@ from .models import Viagem, Motorista, Carro
 
 
 class ViagemForm(forms.ModelForm):
+    horario_ida = forms.TimeField(
+        required=True,
+        input_formats=['%H:%M', '%H:%M:%S'],
+        error_messages={'required': 'O horário de saída é obrigatório.'},
+        widget=forms.TimeInput(
+            format='%H:%M',
+            attrs={'placeholder': 'HH:MM', 'type': 'time', 'class': 'form-control', 'required': 'required'}
+        )
+    )
+    horario_volta = forms.TimeField(
+        required=True,
+        input_formats=['%H:%M', '%H:%M:%S'],
+        error_messages={'required': 'O horário de retorno é obrigatório.'},
+        widget=forms.TimeInput(
+            format='%H:%M',
+            attrs={'placeholder': 'HH:MM', 'type': 'time', 'class': 'form-control', 'required': 'required'}
+        )
+    )
     data_ida = forms.DateField(
         required=True,
         input_formats=['%Y-%m-%d', '%d/%m/%Y'],
@@ -32,10 +50,12 @@ class ViagemForm(forms.ModelForm):
     )
 
     def __init__(self, *args, **kwargs):
-        kwargs.pop('user', None)  # Mantido opcional caso alguma view ainda passe user=request.user
+        kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
         self.fields['data_ida'].required = True
+        self.fields['horario_ida'].required = True
         self.fields['data_volta'].required = True
+        self.fields['horario_volta'].required = True
 
     class Meta:
         model = Viagem

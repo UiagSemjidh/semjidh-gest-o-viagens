@@ -228,7 +228,9 @@ def solicitar_viagem(request):
     if request.method == 'POST':
         form = ViagemForm(request.POST, user=request.user)
         if form.is_valid():
-            form.save()
+            viagem = form.save(commit=False)
+            viagem.status = "Pendente"
+            viagem.save()
             messages.success(request, 'Viagem solicitada com sucesso!')
             form = ViagemForm(user=request.user)
             return render(request, 'viagens/solicitar_viagem.html', {'form': form})
