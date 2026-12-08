@@ -47,16 +47,29 @@ def atualizar_status_automaticos_viagens():
 
     concluidas_count = 0
     for viagem in atribuidas:
-        hora_retorno = viagem.horario_volta_real or viagem.horario_volta or time(23, 59)
-        dt_retorno = timezone.make_aware(
-            datetime.combine(viagem.data_volta, hora_retorno),
-            tz,
-        )
+        if viagem.horario_volta_real:
+            if isinstance(viagem.horario_volta_real, datetime):
+                dt_retorno = (
+                    timezone.localtime(viagem.horario_volta_real, tz)
+                    if timezone.is_aware(viagem.horario_volta_real)
+                    else timezone.make_aware(viagem.horario_volta_real, tz)
+                )
+            else:
+                dt_retorno = timezone.make_aware(
+                    datetime.combine(viagem.data_volta, viagem.horario_volta_real),
+                    tz,
+                )
+        else:
+            hora_retorno = viagem.horario_volta or time(23, 59)
+            dt_retorno = timezone.make_aware(
+                datetime.combine(viagem.data_volta, hora_retorno),
+                tz,
+            )
 
         if agora >= dt_retorno:
             viagem.status = "Concluída"
-            if not viagem.horario_volta_real and viagem.horario_volta:
-                viagem.horario_volta_real = viagem.horario_volta
+            if not viagem.horario_volta_real:
+                viagem.horario_volta_real = dt_retorno
                 viagem.save(update_fields=["status", "horario_volta_real"])
             else:
                 viagem.save(update_fields=["status"])

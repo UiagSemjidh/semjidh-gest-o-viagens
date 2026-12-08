@@ -65,25 +65,29 @@ class ViagemFormTest(TestCase):
     def test_bloqueia_menos_de_48_horas_para_usuario_comum(self):
         agora = timezone.localtime(timezone.now())
         saida_curta = agora + timedelta(hours=24)
+        volta_curta = saida_curta + timedelta(hours=6)
 
         form_data = self._dados_base()
         form_data['data_ida'] = saida_curta.strftime("%Y-%m-%d")
         form_data['horario_ida'] = saida_curta.strftime("%H:%M")
-        form_data['data_volta'] = (saida_curta + timedelta(hours=6)).strftime("%Y-%m-%d")
+        form_data['data_volta'] = volta_curta.strftime("%Y-%m-%d")
+        form_data['horario_volta'] = volta_curta.strftime("%H:%M")
 
         form = ViagemForm(data=form_data, user=self.user_comum)
         self.assertFalse(form.is_valid())
         self.assertIn('data_ida', form.errors)
 
     def test_permite_menos_de_48_horas_quando_excepcional(self):
-      agora = timezone.localtime(timezone.now())
-      saida_emergencial = agora + timedelta(hours=4)
+        agora = timezone.localtime(timezone.now())
+        saida_emergencial = agora + timedelta(hours=4)
+        volta_emergencial = saida_emergencial + timedelta(hours=4)
 
-      form_data = self._dados_base()
-      form_data['excepcional'] = True
-      form_data['data_ida'] = saida_emergencial.strftime("%Y-%m-%d")
-      form_data['horario_ida'] = saida_emergencial.strftime("%H:%M")
-      form_data['data_volta'] = (saida_emergencial + timedelta(hours=4)).strftime("%Y-%m-%d")
+        form_data = self._dados_base()
+        form_data['excepcional'] = True
+        form_data['data_ida'] = saida_emergencial.strftime("%Y-%m-%d")
+        form_data['horario_ida'] = saida_emergencial.strftime("%H:%M")
+        form_data['data_volta'] = volta_emergencial.strftime("%Y-%m-%d")
+        form_data['horario_volta'] = volta_emergencial.strftime("%H:%M")
 
-      form = ViagemForm(data=form_data, user=self.user_comum)
-      self.assertTrue(form.is_valid(), form.errors)
+        form = ViagemForm(data=form_data, user=self.user_comum)
+        self.assertTrue(form.is_valid(), form.errors)
