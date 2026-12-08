@@ -17,7 +17,7 @@ def atualizar_status_automaticos_viagens():
     pendentes = Viagem.objects.filter(
         status="Pendente",
         data_ida__lte=agora.date(),
-    )
+    ).only("id", "data_ida", "horario_ida", "excepcional")
 
     ids_cancelar = []
     for viagem in pendentes:
@@ -28,7 +28,6 @@ def atualizar_status_automaticos_viagens():
         )
 
         if viagem.excepcional:
-            # Viagem excepcional tem tolerância de 2h após a partida para ser atribuída
             if agora >= dt_partida + timedelta(hours=2):
                 ids_cancelar.append(viagem.id)
         else:
@@ -43,9 +42,9 @@ def atualizar_status_automaticos_viagens():
     atribuidas = Viagem.objects.filter(
         status="Atribuída",
         data_volta__lte=agora.date(),
-    )
+    ).only("id", "data_volta", "horario_volta", "horario_volta_real", "status")
 
-    concluidas_count = 0
+    viagens_concluir = []
     for viagem in atribuidas:
         if viagem.horario_volta_real:
             if isinstance(viagem.horario_volta_real, datetime):
@@ -70,12 +69,16 @@ def atualizar_status_automaticos_viagens():
             viagem.status = "Concluída"
             if not viagem.horario_volta_real:
                 viagem.horario_volta_real = dt_retorno
-                viagem.save(update_fields=["status", "horario_volta_real"])
-            else:
-                viagem.save(update_fields=["status"])
-            concluidas_count += 1
+            viagens_concluir.append(viagem)
 
-    return canceladas_count, concluidas_count
+    if viagens_concluir:
+        Viagem.objects.bulk_update(
+            viagens_concluir,
+            ["status", "horario_volta_real"],
+            batch_size=200,
+        )
+
+    return canceladas_count, len(viagens_concluir)
 
 
 def cancelar_viagens_expiradas():
