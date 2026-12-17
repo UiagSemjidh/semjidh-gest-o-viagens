@@ -1,0 +1,134 @@
+{% extends 'viagens/base_generic.html' %}
+
+{% block title %}Minhas Viagens | SEMJIDH{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5 travel-list-page">
+  <div class="travel-page-header">
+    <div>
+      <span class="travel-eyebrow">Área do Cliente</span>
+      <h1>Minhas Viagens</h1>
+      <p>Acompanhe as solicitações feitas por você e o status atualizado de cada viagem.</p>
+    </div>
+
+    <a href="{% url 'solicitar_viagem' %}" class="btn btn-primary travel-new-button">
+      <span aria-hidden="true">+</span>
+      Nova solicitação
+    </a>
+  </div>
+
+  <form method="get" class="card border-0 shadow-sm rounded-3 p-3 mb-4" style="max-width: none;">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-6">
+        <label for="id_busca" class="form-label">Buscar</label>
+        <input id="id_busca" type="search" name="busca" class="form-control" value="{{ busca }}" placeholder="Destino, motivo ou processo">
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="id_status" class="form-label">Status</label>
+        <select id="id_status" name="status" class="form-select">
+          <option value="">Todos os status</option>
+          {% for valor, nome in status_choices %}
+            <option value="{{ valor }}" {% if status_selecionado == valor %}selected{% endif %}>{{ nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+        <a href="{% url 'minhas_viagens' %}" class="btn btn-outline-secondary">Limpar</a>
+      </div>
+    </div>
+  </form>
+
+  {% if page_obj %}
+    <div class="travel-list">
+      {% for viagem in page_obj %}
+        <article class="travel-card {% if viagem.excepcional %}travel-card--exceptional{% endif %}">
+          <header class="travel-card-header">
+            {% if viagem.excepcional %}
+              <span class="travel-exceptional-badge">Excepcional</span>
+            {% endif %}
+            <div>
+              <span class="travel-card-label">Destino</span>
+              <h2 class="travel-card-title">{{ viagem.destino }}</h2>
+              <p class="travel-card-subtitle">
+                Saída em {{ viagem.data_ida|date:"d/m/Y" }} • {{ viagem.horario_ida|time:"H:i" }} • {{ viagem.setor }} • {{ viagem.veiculo }}
+              </p>
+            </div>
+
+            {% if viagem.status == "Concluída" %}
+              <span class="travel-status travel-status--completed">{{ viagem.status }}</span>
+            {% elif viagem.status == "Atribuída" %}
+              <span class="travel-status travel-status--assigned">{{ viagem.status }}</span>
+            {% elif viagem.status == "Cancelada" %}
+              <span class="travel-status bg-danger text-white">{{ viagem.status }}</span>
+            {% else %}
+              <span class="travel-status travel-status--pending">{{ viagem.status }}</span>
+            {% endif %}
+          </header>
+
+          <div class="card-body p-4">
+            {% if viagem.motivo %}
+              <p class="mb-3"><strong>Motivo:</strong> {{ viagem.motivo }}</p>
+            {% endif %}
+
+            <div class="row g-3 small">
+              <div class="col-12 col-md-4">
+                <span class="text-muted d-block">Saída / Retorno previsto</span>
+                <strong>
+                  {{ viagem.data_ida|date:"d/m/Y" }} {{ viagem.horario_ida|time:"H:i" }}
+                  → {{ viagem.data_volta|date:"d/m/Y" }} {{ viagem.horario_volta|time:"H:i" }}
+                </strong>
+              </div>
+              <div class="col-12 col-md-4">
+                <span class="text-muted d-block">Motorista designado</span>
+                <strong>{{ viagem.motorista.nome|default:"Aguardando designação" }}</strong>
+              </div>
+              <div class="col-12 col-md-4">
+                <span class="text-muted d-block">Veículo designado</span>
+                <strong>{{ viagem.carro|default:"Aguardando designação" }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <footer class="travel-card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">
+              Solicitada em {{ viagem.criada_em|date:"d/m/Y H:i" }}
+            </span>
+
+            {% if viagem.pode_ser_cancelada_pelo_cliente %}
+              <form method="post" action="{% url 'cancelar_minha_viagem' viagem.id %}" class="border-0 shadow-none p-0 m-0 bg-transparent" style="width: auto; max-width: none;" onsubmit="return confirm('Deseja realmente cancelar a viagem para {{ viagem.destino }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Cancelar viagem</button>
+              </form>
+            {% elif viagem.status != "Cancelada" and viagem.status != "Concluída" %}
+              <span class="text-muted small">
+                Cancelamento indisponível (prazo mínimo de 24h antes da saída).
+              </span>
+            {% endif %}
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if paginator.num_pages > 1 %}
+      <nav class="travel-pagination mt-4" aria-label="Paginação">
+        <div class="travel-pagination-actions">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if filtros_query %}&{{ filtros_query }}{% endif %}" class="btn btn-outline-primary btn-sm">← Anterior</a>
+          {% endif %}
+          <span class="mx-2 small text-muted">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if filtros_query %}&{{ filtros_query }}{% endif %}" class="btn btn-outline-primary btn-sm">Próxima →</a>
+          {% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% else %}
+    <section class="travel-empty-state">
+      <h2>Nenhuma viagem solicitada por você</h2>
+      <p>Quando você registrar uma solicitação estando logado, ela aparecerá aqui.</p>
+      <a href="{% url 'solicitar_viagem' %}" class="btn btn-primary">Solicitar viagem</a>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

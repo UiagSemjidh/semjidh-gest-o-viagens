@@ -15,18 +15,31 @@
             </p>
 
             <div class="dashboard-actions">
-                <a href="/viagens/solicitar_viagem/" class="btn dashboard-btn-primary">
+                <a href="{% url 'solicitar_viagem' %}" class="btn dashboard-btn-primary">
                     <span aria-hidden="true">+</span>
                     Nova solicitação
                 </a>
 
-                <a href="/viagens/listar_viagens/" class="btn dashboard-btn-secondary">
-                    Ver viagens
-                    <span aria-hidden="true">→</span>
-                </a>
+                {% if user.is_authenticated %}
+                    {% if pode_gerenciar_viagens %}
+                        <a href="{% url 'listar_viagens' %}" class="btn dashboard-btn-secondary">
+                            Gerenciar viagens
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'minhas_viagens' %}" class="btn dashboard-btn-secondary">
+                            Minhas viagens
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn dashboard-btn-secondary">
+                        Entrar no sistema
+                        <span aria-hidden="true">→</span>
+                    </a>
+                {% endif %}
             </div>
         </div>
-
     </section>
 
     <section class="dashboard-section-heading">
@@ -37,93 +50,179 @@
 
     <section class="row g-3">
         <div class="col-12 col-md-6">
-            <a href="/viagens/solicitar_viagem/" class="dashboard-action-card dashboard-action-card-highlight">
+            <a href="{% url 'solicitar_viagem' %}" class="dashboard-action-card dashboard-action-card-highlight">
                 <span class="dashboard-card-icon dashboard-icon-blue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.8" stroke-linecap="round"
-                         stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 5v14"></path>
                         <path d="M5 12h14"></path>
                     </svg>
                 </span>
-
                 <span class="dashboard-card-text">
                     <strong>Solicitar viagem</strong>
                     <small>Registre uma nova solicitação de deslocamento.</small>
                 </span>
-
                 <span class="dashboard-card-arrow" aria-hidden="true">→</span>
             </a>
         </div>
 
-        <div class="col-12 col-md-6">
-            <a href="/viagens/listar_viagens/" class="dashboard-action-card">
-                <span class="dashboard-card-icon dashboard-icon-purple">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.8" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="17" rx="2"></rect>
-                        <path d="M16 2v4"></path>
-                        <path d="M8 2v4"></path>
-                        <path d="M3 10h18"></path>
-                        <path d="M8 14h3"></path>
-                        <path d="M8 17h6"></path>
-                    </svg>
-                </span>
+        {% if user.is_authenticated %}
+            <div class="col-12 col-md-6">
+                <a href="{% url 'minhas_viagens' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                            <path d="M16 2v4"></path>
+                            <path d="M8 2v4"></path>
+                            <path d="M3 10h18"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Minhas Viagens</strong>
+                        <small>Acompanhe o status das suas solicitações e cancele dentro do prazo.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
 
-                <span class="dashboard-card-text">
-                    <strong>Acompanhar viagens</strong>
-                    <small>Consulte solicitações pendentes, atribuídas e concluídas.</small>
-                </span>
+            <div class="col-12 col-md-6">
+                <a href="{% url 'perfil_usuario' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Meu Perfil</strong>
+                        <small>Atualize nome, telefone, setor, cargo e matrícula.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        {% else %}
+            <div class="col-12 col-md-6">
+                <a href="{% url 'cadastro' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Criar conta</strong>
+                        <small>Solicite seu cadastro para acompanhar suas viagens.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        {% endif %}
 
-                <span class="dashboard-card-arrow" aria-hidden="true">→</span>
-            </a>
-        </div>
+        {% if pode_gerenciar_viagens %}
+            <div class="col-12 col-md-6">
+                <a href="{% url 'listar_viagens' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                            <path d="M3 10h18"></path>
+                            <path d="M8 14h3"></path>
+                            <path d="M8 17h6"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Gerenciar viagens</strong>
+                        <small>Alterar status, designar motoristas e veículos da frota.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
 
-        <div class="col-12 col-md-6">
-            <a href="{% url 'listar_carros' %}" class="dashboard-action-card">
-                <span class="dashboard-card-icon dashboard-icon-orange">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.8" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <path d="M5 17h14"></path>
-                        <path d="M6 17l1-8h10l1 8"></path>
-                        <path d="M8 9V5h8v4"></path>
-                        <path d="M5 17v2"></path>
-                        <path d="M19 17v2"></path>
-                        <circle cx="8" cy="18" r="1.5"></circle>
-                        <circle cx="16" cy="18" r="1.5"></circle>
-                    </svg>
-                </span>
+            <div class="col-12 col-md-6">
+                <a href="{% url 'listar_carros' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-orange">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 17h14"></path>
+                            <path d="M6 17l1-8h10l1 8"></path>
+                            <path d="M8 9V5h8v4"></path>
+                            <circle cx="8" cy="18" r="1.5"></circle>
+                            <circle cx="16" cy="18" r="1.5"></circle>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Gerenciar veículos</strong>
+                        <small>Cadastre e consulte os veículos disponíveis.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
 
-                <span class="dashboard-card-text">
-                    <strong>Gerenciar veículos</strong>
-                    <small>Cadastre e consulte os veículos disponíveis.</small>
-                </span>
+            <div class="col-12 col-md-6">
+                <a href="{% url 'listar_motoristas' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Gerenciar motoristas</strong>
+                        <small>Cadastre e consulte os motoristas responsáveis.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        {% endif %}
 
-                <span class="dashboard-card-arrow" aria-hidden="true">→</span>
-            </a>
-        </div>
+        {% if pode_aprovar_cadastros %}
+            <div class="col-12 col-md-6">
+                <a href="{% url 'aprovar_cadastros' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 12l2 2 4-4"></path>
+                            <circle cx="12" cy="12" r="9"></circle>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Aprovar cadastros</strong>
+                        <small>Analise solicitações de novos usuários pendentes.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        {% endif %}
 
-        <div class="col-12 col-md-6">
-            <a href="{% url 'listar_motoristas' %}" class="dashboard-action-card">
-                <span class="dashboard-card-icon dashboard-icon-green">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.8" stroke-linecap="round"
-                         stroke-linejoin="round">
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"></path>
-                    </svg>
-                </span>
+        {% if user.is_superuser %}
+            <div class="col-12 col-md-6">
+                <a href="{% url 'gerenciar_permissoes' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-orange">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Painel de permissões</strong>
+                        <small>Conceda ou revogue permissões administrativas.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
 
-                <span class="dashboard-card-text">
-                    <strong>Gerenciar motoristas</strong>
-                    <small>Cadastre e consulte os motoristas responsáveis.</small>
-                </span>
-
-                <span class="dashboard-card-arrow" aria-hidden="true">→</span>
-            </a>
-        </div>
+            <div class="col-12 col-md-6">
+                <a href="{% url 'auditoria_logs' %}" class="dashboard-action-card">
+                    <span class="dashboard-card-icon dashboard-icon-purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 6h16"></path>
+                            <path d="M4 12h16"></path>
+                            <path d="M4 18h10"></path>
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-text">
+                        <strong>Log de Auditoria</strong>
+                        <small>Consulte o histórico completo de ações no sistema.</small>
+                    </span>
+                    <span class="dashboard-card-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        {% endif %}
     </section>
 
     <section class="dashboard-help">

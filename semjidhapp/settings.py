@@ -3,6 +3,7 @@ Django settings for semjidhapp project.
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -130,6 +131,7 @@ if db_url and not db_url.startswith("sqlite:///db.sqlite3"):
             default=db_url,
             conn_max_age=600 if not DEBUG else 0,
             conn_health_checks=True,
+            ssl_require=env.bool("DATABASE_SSL_REQUIRE", default=not DEBUG),
         )
     }
 else:
@@ -198,15 +200,41 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+AUTHENTICATION_BACKENDS = [
+    "viagens.backends.AprovacaoModelBackend",
+]
+
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "same-origin"
+
+RUNNING_TESTS = len(sys.argv) > 1 and sys.argv[1] == "test"
+
+if not DEBUG and not RUNNING_TESTS:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=True)
+    CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=True)
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=bool(render_hostname))
+    SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=31536000 if render_hostname else 0)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=bool(render_hostname))
+    SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD", default=False)
 
 
 # ---------------------------------------------------------
 # E-mail
 #
-# DEBUG=True: não envia e-mail; escreve a mensagem no terminal.
-# DEBUG=False: usa SMTP e lê as credenciais das variáveis de ambiente.
+# Desenvolvimento local (DEBUG=True):
+#   usa ConsoleBackend por padrão (ou EMAIL_BACKEND explícito no .env).
+# Produção (DEBUG=False):
+#   prioriza Brevo API HTTPS (porta 443, compatível com Render Free Tier),
+#   depois SMTP, ou ConsoleBackend se nenhuma credencial estiver definida.
 # ---------------------------------------------------------
 
 DEFAULT_FROM_EMAIL = env(
@@ -214,14 +242,23 @@ DEFAULT_FROM_EMAIL = env(
     default="viagens@semjidh.rn.gov.br",
 )
 
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=False)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=10)
+
 if DEBUG:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    default_email_backend = "django.core.mail.backends.console.EmailBackend"
+elif BREVO_API_KEY:
+    default_email_backend = "viagens.email_backends.BrevoAPIEmailBackend"
+elif EMAIL_HOST_USER:
+    default_email_backend = "django.core.mail.backends.smtp.EmailBackend"
 else:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
-    EMAIL_PORT = env.int("EMAIL_PORT", default=587)
-    EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
-    EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=False)
-    EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
-    EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+    default_email_backend = "django.core.mail.backends.console.EmailBackend"
+
+EMAIL_BACKEND = env("EMAIL_BACKEND", default=default_email_backend)
     

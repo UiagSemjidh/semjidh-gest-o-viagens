@@ -29,33 +29,41 @@
                     <strong>Sistema de Gestão de Viagens</strong>
                 </div>
 
-                <div class="app-header-actions">
-                    {% if user.is_authenticated and user.is_superuser %}
-                    <a class="notification-bell" href="{% url 'listar_viagens' %}"
-                        aria-label="{{ total_solicitacoes_pendentes|default:0 }} solicitações pendentes"
-                        title="{{ total_solicitacoes_pendentes|default:0 }} solicitação(ões) pendente(s)">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-                            stroke-linejoin="round" aria-hidden="true">
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                            <path d="M10 21h4"></path>
-                        </svg>
-                
-                        {% if total_solicitacoes_pendentes|default:0 > 0 %}
-                        <span class="notification-bell__badge">
-                            {% if total_solicitacoes_pendentes > 99 %}
-                            99+
-                            {% else %}
-                            {{ total_solicitacoes_pendentes }}
+                <div class="app-header-actions d-flex align-items-center gap-2 ms-auto">
+                    {% if user.is_authenticated %}
+                        {% if user.is_superuser or perms.viagens.pode_gerenciar_viagens %}
+                        <a class="notification-bell" href="{% url 'listar_viagens' %}"
+                            aria-label="{{ total_solicitacoes_pendentes|default:0 }} solicitações pendentes"
+                            title="{{ total_solicitacoes_pendentes|default:0 }} solicitação(ões) pendente(s)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                                <path d="M10 21h4"></path>
+                            </svg>
+
+                            {% if total_solicitacoes_pendentes|default:0 > 0 %}
+                            <span class="notification-bell__badge">
+                                {% if total_solicitacoes_pendentes > 99 %}99+{% else %}{{ total_solicitacoes_pendentes }}{% endif %}
+                            </span>
                             {% endif %}
-                        </span>
+
+                            <span class="visually-hidden">Notificações de solicitações pendentes</span>
+                        </a>
                         {% endif %}
-                
-                        <span class="visually-hidden">
-                            Notificações de solicitações pendentes
-                        </span>
-                    </a>
+
+                        <a href="{% url 'perfil_usuario' %}" class="btn btn-outline-primary btn-sm d-none d-sm-inline-flex align-items-center">
+                            {{ user.first_name|default:user.username }}
+                        </a>
+
+                        <form method="post" action="{% url 'logout' %}" class="m-0 p-0 border-0 shadow-none bg-transparent" style="width: auto; max-width: none;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Entrar</a>
+                        <a href="{% url 'cadastro' %}" class="btn btn-primary btn-sm">Cadastrar</a>
                     {% endif %}
-                
+
                     <button class="navbar-toggler app-menu-button" type="button" data-bs-toggle="collapse"
                         data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false"
                         aria-label="Abrir menu de navegação">
@@ -76,57 +84,103 @@
                             </a>
                         </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle app-navigation-link" href="#" id="motoristasMenu"
-                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Motoristas
-                            </a>
-
-                            <ul class="dropdown-menu app-dropdown-menu" aria-labelledby="motoristasMenu">
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'cadastrar_motorista' %}">
-                                        Cadastrar motorista
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'listar_motoristas' %}">
-                                        Listar motoristas
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle app-navigation-link" href="#" id="veiculosMenu"
-                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Veículos
-                            </a>
-
-                            <ul class="dropdown-menu app-dropdown-menu" aria-labelledby="veiculosMenu">
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'cadastrar_carro' %}">
-                                        Cadastrar veículo
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'listar_carros' %}">
-                                        Listar veículos
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-
                         <li class="nav-item">
-                            <a class="nav-link app-navigation-link" href="{% url 'listar_viagens' %}">
-                                Viagens
+                            <a class="nav-link app-navigation-link" href="{% url 'solicitar_viagem' %}">
+                                Solicitar viagem
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link app-navigation-link" href="{% url 'exportar_viagens' %}">
-                                Exportar dados
-                            </a>
-                        </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link app-navigation-link" href="{% url 'minhas_viagens' %}">
+                                    Minhas Viagens
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link app-navigation-link" href="{% url 'perfil_usuario' %}">
+                                    Meu Perfil
+                                </a>
+                            </li>
+
+                            {% if user.is_superuser or perms.viagens.pode_gerenciar_viagens %}
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle app-navigation-link" href="#" id="motoristasMenu"
+                                        role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Motoristas
+                                    </a>
+
+                                    <ul class="dropdown-menu app-dropdown-menu" aria-labelledby="motoristasMenu">
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'cadastrar_motorista' %}">
+                                                Cadastrar motorista
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'listar_motoristas' %}">
+                                                Listar motoristas
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle app-navigation-link" href="#" id="veiculosMenu"
+                                        role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Veículos
+                                    </a>
+
+                                    <ul class="dropdown-menu app-dropdown-menu" aria-labelledby="veiculosMenu">
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'cadastrar_carro' %}">
+                                                Cadastrar veículo
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'listar_carros' %}">
+                                                Listar veículos
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link app-navigation-link" href="{% url 'listar_viagens' %}">
+                                        Gerenciar Viagens
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link app-navigation-link" href="{% url 'exportar_viagens' %}">
+                                        Exportar dados
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% if user.is_superuser or perms.viagens.pode_aprovar_cadastros %}
+                                <li class="nav-item">
+                                    <a class="nav-link app-navigation-link" href="{% url 'aprovar_cadastros' %}">
+                                        Aprovar Cadastros
+                                        {% if total_cadastros_pendentes|default:0 > 0 %}
+                                            <span class="badge bg-warning text-dark ms-1">{{ total_cadastros_pendentes }}</span>
+                                        {% endif %}
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% if user.is_superuser %}
+                                <li class="nav-item">
+                                    <a class="nav-link app-navigation-link" href="{% url 'gerenciar_permissoes' %}">
+                                        Permissões
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link app-navigation-link" href="{% url 'auditoria_logs' %}">
+                                        Auditoria
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endif %}
 
                     </ul>
                 </div>
@@ -139,7 +193,7 @@
         {% if messages %}
         <div class="container pt-3">
             {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
                 {{ message }}
 
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>

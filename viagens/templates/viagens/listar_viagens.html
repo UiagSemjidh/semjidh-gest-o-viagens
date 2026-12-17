@@ -421,8 +421,8 @@
                                 </a>
                             {% endif %}
 
-                            <!-- ALTERAÇÃO LIVRE DE STATUS (APENAS SUPERUSUÁRIO) -->
-                            {% if request.user.is_superuser %}
+                            <!-- ALTERAÇÃO LIVRE DE STATUS (SUPERUSUÁRIO OU PERMISSÃO DE GERENCIAR VIAGENS) -->
+                            {% if request.user.is_superuser or perms.viagens.pode_gerenciar_viagens %}
                                 <form
                                     method="post"
                                     action=""
@@ -519,6 +519,9 @@
             </div>
 
             <form method="get" class="travel-page-select-form">
+                {% for k, v in filtros_items %}
+                    <input type="hidden" name="{{ k }}" value="{{ v }}">
+                {% endfor %}
                 <label for="page_select">Ir para a página</label>
                 <select
                     id="page_select"

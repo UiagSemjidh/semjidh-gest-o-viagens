@@ -1,0 +1,121 @@
+{% extends 'viagens/base_generic.html' %}
+
+{% block title %}Log de Auditoria | SEMJIDH{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="mb-4">
+    <span class="badge bg-dark mb-2">Exclusivo Superusuário</span>
+    <h1 class="h3 fw-bold mb-1">Log de Auditoria</h1>
+    <p class="text-muted mb-0">Histórico persistente e imutável de ações realizadas no sistema.</p>
+  </div>
+
+  <form method="get" class="card border-0 shadow-sm rounded-3 p-3 mb-4" style="max-width: none;">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-3">
+        <label for="id_usuario" class="form-label">Usuário</label>
+        <select id="id_usuario" name="usuario" class="form-select">
+          <option value="">Todos</option>
+          <option value="sistema" {% if usuario_selecionado == 'sistema' %}selected{% endif %}>Sistema (automático)</option>
+          {% for u in usuarios %}
+            <option value="{{ u.id }}" {% if usuario_selecionado == u.id|stringformat:"s" %}selected{% endif %}>
+              {{ u.username }}{% if u.first_name %} ({{ u.first_name }}){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-md-3">
+        <label for="id_acao" class="form-label">Ação</label>
+        <select id="id_acao" name="acao" class="form-select">
+          <option value="">Todas as ações</option>
+          {% for valor, nome in acoes %}
+            <option value="{{ valor }}" {% if acao_selecionada == valor %}selected{% endif %}>{{ nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label for="id_data_de" class="form-label">De</label>
+        <input id="id_data_de" type="date" name="data_de" class="form-control" value="{{ data_de }}">
+      </div>
+
+      <div class="col-6 col-md-2">
+        <label for="id_data_ate" class="form-label">Até</label>
+        <input id="id_data_ate" type="date" name="data_ate" class="form-control" value="{{ data_ate }}">
+      </div>
+
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+        <a href="{% url 'auditoria_logs' %}" class="btn btn-outline-secondary">Limpar</a>
+      </div>
+
+      <div class="col-12">
+        <label for="id_busca" class="form-label">Busca nos detalhes / IP / ID</label>
+        <input id="id_busca" type="search" name="busca" class="form-control" value="{{ busca }}" placeholder="Ex.: nome do usuário, destino, IP, ID do objeto...">
+      </div>
+    </div>
+  </form>
+
+  <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th>Data / Hora</th>
+            <th>Usuário</th>
+            <th>Ação</th>
+            <th>Objeto</th>
+            <th>Descrição</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in page_obj %}
+            <tr>
+              <td class="text-nowrap">{{ log.data_hora|date:"d/m/Y H:i:s" }}</td>
+              <td class="text-nowrap">
+                {% if log.usuario %}
+                  <strong>{{ log.usuario.username }}</strong>
+                {% else %}
+                  <span class="badge bg-secondary">Sistema</span>
+                {% endif %}
+              </td>
+              <td class="text-nowrap">
+                <span class="badge bg-primary-subtle text-primary">{{ log.get_acao_display }}</span>
+              </td>
+              <td class="text-nowrap">
+                {% if log.tipo_objeto %}
+                  {{ log.tipo_objeto }}{% if log.objeto_id %} #{{ log.objeto_id }}{% endif %}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td>{{ log.descricao }}</td>
+              <td class="text-nowrap text-muted">{{ log.ip_address|default:"—" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">Nenhum registro de auditoria encontrado.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if paginator.num_pages > 1 %}
+    <nav class="travel-pagination mt-4" aria-label="Paginação de auditoria">
+      <div class="travel-pagination-actions">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if filtros_query %}&{{ filtros_query }}{% endif %}" class="btn btn-outline-primary btn-sm">← Anterior</a>
+        {% endif %}
+        <span class="mx-2 small text-muted">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if filtros_query %}&{{ filtros_query }}{% endif %}" class="btn btn-outline-primary btn-sm">Próxima →</a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

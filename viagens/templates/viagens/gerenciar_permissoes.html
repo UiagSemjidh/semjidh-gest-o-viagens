@@ -1,0 +1,76 @@
+{% extends 'viagens/base_generic.html' %}
+
+{% block title %}Gerenciar Permissões | SEMJIDH{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="mb-4">
+    <span class="badge bg-dark mb-2">Exclusivo Superusuário</span>
+    <h1 class="h3 fw-bold mb-1">Permissões de Administradores</h1>
+    <p class="text-muted mb-0">
+      Conceda ou revogue permissões administrativas delegadas para outros usuários.
+    </p>
+  </div>
+
+  <form method="get" class="card border-0 shadow-sm rounded-3 p-3 mb-4" style="max-width: none;">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-9">
+        <label for="busca_perm" class="form-label">Buscar usuário</label>
+        <input id="busca_perm" type="search" name="busca" class="form-control" value="{{ busca }}" placeholder="Nome, usuário, e-mail ou setor">
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Buscar</button>
+        <a href="{% url 'gerenciar_permissoes' %}" class="btn btn-outline-secondary">Limpar</a>
+      </div>
+    </div>
+  </form>
+
+  {% if lista_usuarios %}
+    <div class="d-flex flex-column gap-3">
+      {% for item in lista_usuarios %}
+        <div class="card border-0 shadow-sm rounded-3 p-4">
+          <form method="post" class="border-0 shadow-none p-0 m-0 bg-transparent" style="max-width: none;">
+            {% csrf_token %}
+            <input type="hidden" name="user_id" value="{{ item.user.id }}">
+
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+              <div>
+                <h2 class="h5 fw-bold mb-1">
+                  {{ item.perfil.nome_exibicao|default:item.user.username }}
+                  <span class="text-muted small fw-normal">(@{{ item.user.username }})</span>
+                </h2>
+                <div class="small text-muted d-flex flex-wrap gap-3">
+                  <span><strong>E-mail:</strong> {{ item.user.email|default:"—" }}</span>
+                  <span><strong>Setor:</strong> {{ item.perfil.setor|default:"—" }}</span>
+                  <span>
+                    <strong>Situação:</strong>
+                    {% if item.perfil and item.perfil.aprovado %}Aprovado{% else %}Pendente/Bloqueado{% endif %}
+                  </span>
+                </div>
+              </div>
+
+              <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-3">
+                <label class="d-flex align-items-center gap-2 m-0" style="cursor: pointer; width: auto;">
+                  <input type="checkbox" name="pode_aprovar_cadastros" {% if item.pode_aprovar_cadastros %}checked{% endif %} style="width: 18px; height: 18px; min-height: 18px;">
+                  <span class="small fw-semibold">Aprovar novos cadastros</span>
+                </label>
+
+                <label class="d-flex align-items-center gap-2 m-0" style="cursor: pointer; width: auto;">
+                  <input type="checkbox" name="pode_gerenciar_viagens" {% if item.pode_gerenciar_viagens %}checked{% endif %} style="width: 18px; height: 18px; min-height: 18px;">
+                  <span class="small fw-semibold">Gerenciar viagens (status e designação)</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-sm px-3">Salvar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm rounded-3 p-5 text-center text-muted">
+      Nenhum usuário encontrado.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

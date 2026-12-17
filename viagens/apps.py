@@ -4,3 +4,6 @@ from django.apps import AppConfig
 class ViagensConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "viagens"
+
+    def ready(self):
+        import viagens.signals  # noqa: F401

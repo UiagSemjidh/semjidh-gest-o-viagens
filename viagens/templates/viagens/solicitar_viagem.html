@@ -15,10 +15,17 @@
             </p>
         </div>
 
+        {% if user.is_authenticated and not user.is_superuser and not perms.viagens.pode_gerenciar_viagens %}
+        <a href="{% url 'minhas_viagens' %}" class="btn btn-outline-primary request-back-button">
+            <span aria-hidden="true">←</span>
+            Minhas viagens
+        </a>
+        {% else %}
         <a href="{% url 'listar_viagens' %}" class="btn btn-outline-primary request-back-button">
             <span aria-hidden="true">←</span>
             Ver viagens
         </a>
+        {% endif %}
     </div>
 
     <div class="request-layout">
@@ -42,7 +49,7 @@
 
             <ul class="request-info-list">
                 <li><strong>Antecedência mínima:</strong> solicite com pelo menos 48 horas antes da partida.</li>
-                <li>Em caso de exepcionalidade consultar disponibilidade com o chefe da UIAG e/ou chefe do GABINETE.</li>
+                <li>Em caso de excepcionalidade consultar disponibilidade com o chefe da UIAG e/ou chefe do GABINETE.</li>
                 <li>Confira as datas e os horários.</li>
                 <li>Informe todos os servidores que participarão.</li>
                 <li>Selecione o setor solicitante correto.</li>
@@ -253,6 +260,54 @@
                         {{ form.solicitante }}
 
                         {% for error in form.solicitante.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.solicitante_email.id_for_label }}" class="form-label">
+                            E-mail do solicitante
+                        </label>
+
+                        {{ form.solicitante_email }}
+
+                        {% for error in form.solicitante_email.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="{{ form.solicitante_telefone.id_for_label }}" class="form-label">
+                            Telefone
+                        </label>
+
+                        {{ form.solicitante_telefone }}
+
+                        {% for error in form.solicitante_telefone.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="{{ form.solicitante_cargo.id_for_label }}" class="form-label">
+                            Cargo
+                        </label>
+
+                        {{ form.solicitante_cargo }}
+
+                        {% for error in form.solicitante_cargo.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="{{ form.solicitante_matricula.id_for_label }}" class="form-label">
+                            Matrícula
+                        </label>
+
+                        {{ form.solicitante_matricula }}
+
+                        {% for error in form.solicitante_matricula.errors %}
                             <div class="field-error">{{ error }}</div>
                         {% endfor %}
                     </div>

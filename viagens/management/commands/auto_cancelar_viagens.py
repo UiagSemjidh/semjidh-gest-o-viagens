@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from viagens.models import Viagem
+from viagens.models import LogAuditoria, Viagem
 
 
 def atualizar_status_automaticos_viagens():
@@ -17,9 +17,9 @@ def atualizar_status_automaticos_viagens():
     pendentes = Viagem.objects.filter(
         status="Pendente",
         data_ida__lte=agora.date(),
-    ).only("id", "data_ida", "horario_ida", "excepcional")
+    ).only("id", "destino", "data_ida", "horario_ida", "excepcional")
 
-    ids_cancelar = []
+    viagens_cancelar = []
     for viagem in pendentes:
         hora_partida = viagem.horario_ida or time(23, 59)
         dt_partida = timezone.make_aware(
@@ -29,20 +29,37 @@ def atualizar_status_automaticos_viagens():
 
         if viagem.excepcional:
             if agora >= dt_partida + timedelta(hours=2):
-                ids_cancelar.append(viagem.id)
+                viagens_cancelar.append(viagem)
         else:
             if dt_partida <= limite_cancelamento:
-                ids_cancelar.append(viagem.id)
+                viagens_cancelar.append(viagem)
 
     canceladas_count = 0
-    if ids_cancelar:
+    if viagens_cancelar:
+        ids_cancelar = [v.id for v in viagens_cancelar]
         canceladas_count = Viagem.objects.filter(id__in=ids_cancelar).update(status="Cancelada")
+        LogAuditoria.objects.bulk_create(
+            [
+                LogAuditoria(
+                    usuario=None,
+                    acao="CANCELAMENTO_AUTOMATICO",
+                    tipo_objeto="Viagem",
+                    objeto_id=str(v.id),
+                    descricao=(
+                        f"Viagem para {v.destino} ({v.data_ida:%d/%m/%Y}) "
+                        f"cancelada automaticamente pelo sistema: status 'Pendente' -> 'Cancelada'."
+                    ),
+                )
+                for v in viagens_cancelar
+            ],
+            batch_size=200,
+        )
 
     # --- 2. CONCLUSÃO AUTOMÁTICA (Atribuída) ---
     atribuidas = Viagem.objects.filter(
         status="Atribuída",
         data_volta__lte=agora.date(),
-    ).only("id", "data_volta", "horario_volta", "horario_volta_real", "status")
+    ).only("id", "destino", "data_volta", "horario_volta", "horario_volta_real", "status")
 
     viagens_concluir = []
     for viagem in atribuidas:
@@ -75,6 +92,22 @@ def atualizar_status_automaticos_viagens():
         Viagem.objects.bulk_update(
             viagens_concluir,
             ["status", "horario_volta_real"],
+            batch_size=200,
+        )
+        LogAuditoria.objects.bulk_create(
+            [
+                LogAuditoria(
+                    usuario=None,
+                    acao="CONCLUSAO_AUTOMATICA",
+                    tipo_objeto="Viagem",
+                    objeto_id=str(v.id),
+                    descricao=(
+                        f"Viagem para {v.destino} ({v.data_volta:%d/%m/%Y}) "
+                        f"concluída automaticamente pelo sistema: status 'Atribuída' -> 'Concluída'."
+                    ),
+                )
+                for v in viagens_concluir
+            ],
             batch_size=200,
         )
 

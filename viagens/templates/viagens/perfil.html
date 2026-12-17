@@ -1,0 +1,127 @@
+{% extends 'viagens/base_generic.html' %}
+
+{% block title %}Meu Perfil | SEMJIDH{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-2 py-1 mb-2">Conta do Usuário</span>
+      <h1 class="h3 fw-bold mb-1">Meu Perfil</h1>
+      <p class="text-muted mb-0">
+        Estes dados são usados para preencher automaticamente suas solicitações de viagem.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'minhas_viagens' %}" class="btn btn-outline-primary">Minhas Viagens</a>
+      <a href="{% url 'solicitar_viagem' %}" class="btn btn-primary">+ Nova solicitação</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-3 p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Resumo da Conta</h2>
+
+        <div class="mb-3">
+          <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Usuário</small>
+          <strong>{{ request.user.username }}</strong>
+        </div>
+
+        <div class="mb-3">
+          <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">E-mail verificado</small>
+          {% if perfil.email_confirmado or request.user.is_superuser %}
+            <span class="badge bg-success">Confirmado</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pendente</span>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <small class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.72rem;">Situação do cadastro</small>
+          {% if request.user.is_superuser or perfil.status_aprovacao == 'aprovado' %}
+            <span class="badge bg-success">Aprovado</span>
+          {% elif perfil.status_aprovacao == 'rejeitado' %}
+            <span class="badge bg-danger">Rejeitado</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Em análise</span>
+          {% endif %}
+        </div>
+
+        <div>
+          <small class="text-muted d-block text-uppercase fw-semibold mb-1" style="font-size: 0.72rem;">Nível de acesso</small>
+          {% if request.user.is_superuser %}
+            <span class="badge bg-dark">Superusuário</span>
+          {% else %}
+            <div class="d-flex flex-wrap gap-1">
+              <span class="badge bg-secondary">Solicitante</span>
+              {% if pode_aprovar %}
+                <span class="badge bg-primary">Aprovar cadastros</span>
+              {% endif %}
+              {% if pode_gerenciar %}
+                <span class="badge bg-primary">Gerenciar viagens</span>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm rounded-3 p-4">
+        <h2 class="h5 fw-bold mb-3">Dados Básicos</h2>
+
+        <form method="post" class="border-0 shadow-none p-0 bg-transparent" style="max-width: none;" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="{{ form.nome_completo.id_for_label }}" class="form-label">Nome completo *</label>
+              {{ form.nome_completo }}
+              {% for error in form.nome_completo.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="{{ form.email.id_for_label }}" class="form-label">E-mail *</label>
+              {{ form.email }}
+              {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="{{ form.telefone.id_for_label }}" class="form-label">Telefone</label>
+              {{ form.telefone }}
+              {% for error in form.telefone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="{{ form.setor.id_for_label }}" class="form-label">Setor</label>
+              {{ form.setor }}
+              {% for error in form.setor.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="{{ form.cargo.id_for_label }}" class="form-label">Cargo</label>
+              {{ form.cargo }}
+              {% for error in form.cargo.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="{{ form.matricula.id_for_label }}" class="form-label">Matrícula</label>
+              {{ form.matricula }}
+              {% for error in form.matricula.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn btn-primary px-4">Salvar alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

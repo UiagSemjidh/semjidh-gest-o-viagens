@@ -1,17 +1,35 @@
 from datetime import time, timedelta
 from django.test import TestCase, Client
 from django.urls import reverse
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
+from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.core.management import call_command
 from django.utils import timezone
-from viagens.models import Viagem, Motorista, Carro
+from viagens.models import Carro, Motorista, PerfilUsuario, Viagem
 
 
 class ViagensViewsTest(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username="testuser", password="password123")
+        perfil = self.user.perfil
+        perfil.email_confirmado = True
+        perfil.aprovado = True
+        perfil.status_aprovacao = "aprovado"
+        perfil.save()
+
+        ct = ContentType.objects.get_for_model(PerfilUsuario)
+        perm_viagens = Permission.objects.get(content_type=ct, codename="pode_gerenciar_viagens")
+        self.user.user_permissions.add(perm_viagens)
+
+        self.cliente_comum = User.objects.create_user(username="clientecomum", password="password123")
+        perfil_cliente = self.cliente_comum.perfil
+        perfil_cliente.email_confirmado = True
+        perfil_cliente.aprovado = True
+        perfil_cliente.status_aprovacao = "aprovado"
+        perfil_cliente.save()
+
         self.superuser = User.objects.create_superuser(
             username="adminuser", email="admin@semjidh.rn.gov.br", password="password123"
         )
@@ -188,7 +206,8 @@ class ViagensViewsTest(TestCase):
     def test_superusuario_altera_status_individual(self):
         url = reverse('listar_viagens')
 
-        # Usuário comum não pode alterar livremente
+        # Usuário comum sem permissão não pode alterar livremente
+        self.client.login(username="clientecomum", password="password123")
         resp_comum = self.client.post(url, {
             'tipo_post': 'alterar_status_individual',
             'viagem_id': self.viagem1.id,
