@@ -84,13 +84,13 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link app-navigation-link" href="{% url 'solicitar_viagem' %}">
-                                Solicitar viagem
-                            </a>
-                        </li>
-
                         {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link app-navigation-link" href="{% url 'solicitar_viagem' %}">
+                                    Solicitar viagem
+                                </a>
+                            </li>
+
                             <li class="nav-item">
                                 <a class="nav-link app-navigation-link" href="{% url 'minhas_viagens' %}">
                                     Minhas Viagens

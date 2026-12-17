@@ -80,6 +80,22 @@ class SegurancaEstabilidadeTest(TestCase):
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 403, f"Esperava 403 em {url} para cliente")
 
+        # Solicitar viagem exige login (anônimo -> 302 login; cliente autenticado -> 200)
+        self.client.logout()
+        url_solicitar = reverse("solicitar_viagem")
+        resp_anon_get = self.client.get(url_solicitar)
+        self.assertEqual(resp_anon_get.status_code, 302)
+        self.assertIn("/accounts/login/", resp_anon_get.url)
+
+        total_antes = Viagem.objects.count()
+        resp_anon_post = self.client.post(url_solicitar, {"destino": "Bloqueada"})
+        self.assertEqual(resp_anon_post.status_code, 302)
+        self.assertIn("/accounts/login/", resp_anon_post.url)
+        self.assertEqual(Viagem.objects.count(), total_antes)
+
+        self.client.force_login(self.cliente)
+        self.assertEqual(self.client.get(url_solicitar).status_code, 200)
+
         # POST em editar_motorista e atualizar_volta_real sem permissão -> 403
         self.assertEqual(
             self.client.post(reverse("editar_motorista", args=[self.motorista.id]), {"nome": "Hack"}).status_code,

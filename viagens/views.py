@@ -289,14 +289,14 @@ def listar_viagens(request):
     return render(request, "viagens/listar_viagens.html", context)
 
 
+@login_required
 def solicitar_viagem(request):
     if request.method == "POST":
         form = ViagemForm(request.POST, user=request.user)
         if form.is_valid():
             viagem = form.save(commit=False)
             viagem.status = "Pendente"
-            if request.user.is_authenticated:
-                viagem.usuario_solicitante = request.user
+            viagem.usuario_solicitante = request.user
             viagem.save()
 
             registrar_auditoria(
@@ -305,7 +305,7 @@ def solicitar_viagem(request):
                     f"Viagem #{viagem.id} solicitada para {viagem.destino} "
                     f"(saída em {viagem.data_ida:%d/%m/%Y} às {viagem.horario_ida:%H:%M}, setor {viagem.setor})."
                 ),
-                usuario=request.user if request.user.is_authenticated else None,
+                usuario=request.user,
                 request=request,
                 objeto=viagem,
             )
